@@ -227,7 +227,7 @@ def build_alert_embed(trigger: AlertTrigger) -> discord.Embed:
         Orange embed to include in the alert DM.
     """
     embed = discord.Embed(
-        title=f"🔔 Price Alert Triggered",
+        title="🔔 Price Alert Triggered",
         description=trigger.reason,
         color=COLOR_ALERT,
     )

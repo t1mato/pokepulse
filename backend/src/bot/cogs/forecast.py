@@ -120,7 +120,6 @@ class ForecastCog(commands.Cog):
 
         # Build summary embed
         from src.services.forecast_service import _build_forecast_message
-        from decimal import Decimal
 
         predictions = [
             (row.forecast_date, row.predicted_price, row.lower_bound, row.upper_bound)

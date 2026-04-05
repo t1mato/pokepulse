@@ -15,7 +15,7 @@ from src.models.card import Card
 from src.services.price_service import CurrentPrice
 
 if TYPE_CHECKING:
-    import discord
+    pass
 
 logger = structlog.get_logger(__name__)
 

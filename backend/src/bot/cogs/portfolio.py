@@ -83,7 +83,7 @@ class PortfolioCog(commands.Cog):
             return
 
         embed = discord.Embed(
-            title=f"✅ Added to Portfolio",
+            title="✅ Added to Portfolio",
             description=f"**{card.name}** × {quantity}",
             color=discord.Color.green(),
         )

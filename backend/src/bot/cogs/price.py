@@ -150,7 +150,7 @@ class PriceCog(commands.Cog):
                 ephemeral=True,
             )
             return
-        except Exception as e:
+        except Exception:
             await interaction.followup.send(
                 "⚠️ Something went wrong. Please try again in a moment.",
                 ephemeral=True,
@@ -184,7 +184,7 @@ class PriceCog(commands.Cog):
                     )
                     card_set = set_result.scalar_one_or_none()
                     set_name = card_set.name if card_set else None
-        except Exception as e:
+        except Exception:
             await interaction.followup.send(
                 "⚠️ Failed to fetch price data. Please try again.",
                 ephemeral=True,

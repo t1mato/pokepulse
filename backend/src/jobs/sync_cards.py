@@ -59,10 +59,6 @@ async def _upsert_sets(db: AsyncSession, sets: list[SetData]) -> int:
     if not sets:
         return 0
 
-    # Build a lookup of existing sets by pokemon_tcg_id
-    existing_ids_result = await db.execute(select(CardSet.pokemon_tcg_id))
-    existing_ids = {row[0] for row in existing_ids_result if row[0]}
-
     rows_to_upsert = []
     for s in sets:
         rows_to_upsert.append({

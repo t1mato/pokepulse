@@ -4,7 +4,7 @@ from decimal import Decimal
 from typing import Any
 
 import structlog
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from src.scrapers.base import BaseScraper, RateLimitExceeded, ScraperError
 

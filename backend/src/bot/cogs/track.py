@@ -124,7 +124,7 @@ class TrackCog(commands.Cog):
         threshold_decimal = Decimal(str(threshold)) if threshold is not None else None
         try:
             async with get_db() as db:
-                alert = await create_alert(
+                await create_alert(
                     db=db,
                     discord_user_id=str(interaction.user.id),
                     card_id=card.id,

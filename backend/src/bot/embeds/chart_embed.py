@@ -46,7 +46,6 @@ def generate_price_chart(
     matplotlib.use("Agg")  # Non-interactive backend (no GUI)
     import matplotlib.pyplot as plt
     import matplotlib.dates as mdates
-    from matplotlib.patches import Patch
 
     # Filter out None prices
     valid_history = [
@@ -102,7 +101,7 @@ def generate_price_chart(
     ax.xaxis.set_major_locator(mdates.WeekdayLocator(interval=2))
     plt.xticks(rotation=30)
 
-    legend = ax.legend(
+    ax.legend(
         facecolor="#40444b",
         edgecolor="#72767d",
         labelcolor="#dcddde",

@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.dependencies import get_db
-from src.models.card import Card, CardSet
+from src.models.card import Card
 from src.services.search_service import CardNotFoundError, search_cards
 
 router = APIRouter(prefix="/cards", tags=["cards"])
