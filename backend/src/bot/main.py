@@ -14,16 +14,16 @@ logger = structlog.get_logger(__name__)
 
 # Module-level bot reference so evaluate_alerts.py can call fetch_user()
 # without circular imports. Set when the bot is ready.
-_bot_instance: PokePulseBot | None = None
+_bot_instance: ClemontBot | None = None
 
 
-def get_bot_client() -> PokePulseBot | None:
+def get_bot_client() -> ClemontBot | None:
     """Return the running bot instance (used by alert DM dispatch)."""
     return _bot_instance
 
 
-class PokePulseBot(commands.Bot):
-    """The PokePulse Discord bot.
+class ClemontBot(commands.Bot):
+    """The Clemont Discord bot.
 
     Inherits from commands.Bot (which includes the app_commands tree).
     Loads all command cogs at startup and syncs slash commands with Discord.
@@ -89,7 +89,7 @@ class PokePulseBot(commands.Bot):
             user=str(self.user),
             guilds=len(self.guilds),
         )
-        print(f"✅ PokePulse bot ready as {self.user}")
+        print(f"✅ Clemont bot ready as {self.user}")
         await self.change_presence(
             activity=discord.Activity(
                 type=discord.ActivityType.watching,
@@ -124,7 +124,7 @@ class PokePulseBot(commands.Bot):
 async def run_bot() -> None:
     """Start the Discord bot."""
     settings = get_settings()
-    bot = PokePulseBot()
+    bot = ClemontBot()
 
     try:
         await bot.start(settings.discord_bot_token)
@@ -163,13 +163,12 @@ async def main() -> None:
     structlog.configure(
         processors=[
             structlog.stdlib.add_log_level,
-            structlog.stdlib.add_logger_name,
             structlog.dev.ConsoleRenderer(),
         ]
     )
 
     settings = get_settings()
-    logger.info("pokepulse.starting", environment=settings.environment)
+    logger.info("clemont.starting", environment=settings.environment)
 
     # Start the scheduler
     from src.jobs.scheduler import create_scheduler
@@ -186,7 +185,7 @@ async def main() -> None:
             run_api(),
         )
     except KeyboardInterrupt:
-        logger.info("pokepulse.shutting_down")
+        logger.info("clemont.shutting_down")
     finally:
         scheduler.shutdown(wait=False)
         logger.info("scheduler.stopped")

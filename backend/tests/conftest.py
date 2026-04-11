@@ -1,7 +1,7 @@
-"""Pytest configuration and fixtures for the PokePulse backend test suite.
+"""Pytest configuration and fixtures for the Clemont backend test suite.
 
 Test database strategy:
-    We use a real PostgreSQL test database (pokepulse_test) rather than SQLite
+    We use a real PostgreSQL test database (clemont_test) rather than SQLite
     for two reasons:
       1. We use PostgreSQL-specific types (UUID, TIMESTAMPTZ) and extensions (pg_trgm)
       2. SQLite doesn't support WINDOW functions (used in get_trending_cards)
@@ -15,10 +15,10 @@ Test database strategy:
 
 Database setup:
     1. `docker-compose up -d` (starts local postgres from repo root)
-    2. `make migrate` (creates pokepulse schema)
-    3. Manually create pokepulse_test database:
-       `docker exec -it pokepulse-db psql -U postgres -c "CREATE DATABASE pokepulse_test;"`
-    4. `DATABASE_URL=...pokepulse_test make migrate`
+    2. `make migrate` (creates clemont schema)
+    3. Manually create clemont_test database:
+       `docker exec -it clemont-db psql -U postgres -c "CREATE DATABASE clemont_test;"`
+    4. `DATABASE_URL=...clemont_test make migrate`
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 # Set test environment variables BEFORE any app imports
 os.environ.setdefault(
     "DATABASE_URL",
-    "postgresql+asyncpg://postgres:password@localhost:5432/pokepulse_test",
+    "postgresql+asyncpg://postgres:password@localhost:5432/clemont_test",
 )
 os.environ.setdefault("DISCORD_BOT_TOKEN", "test-token")
 os.environ.setdefault("DISCORD_APPLICATION_ID", "12345")
@@ -44,7 +44,7 @@ async def test_engine():
     """Create a shared async engine for the test session.
 
     Scope=session means this is created once and reused across all tests.
-    The engine connects to pokepulse_test (a separate DB from production).
+    The engine connects to clemont_test (a separate DB from production).
     """
     from src.database import Base
     import src.models  # noqa: F401 — registers all ORM models

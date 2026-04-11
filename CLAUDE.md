@@ -2,30 +2,40 @@
 
 ## Project Overview
 
-You are building **PokePulse**, a Pokemon TCG market intelligence platform consisting of a **Discord bot** and a **web dashboard** that tracks card prices across marketplaces in real-time, alerts users to price movements and deals, and predicts short-term price trends using time-series forecasting.
+You are building **Clemont**, a Pokemon TCG market intelligence platform consisting of a **Discord bot** and a **web dashboard** that tracks card prices across marketplaces in real-time, alerts users to price movements and deals, and predicts short-term price trends using time-series forecasting.
 
 The target users are Pokemon TCG collectors and competitive players in Discord communities. The goal is to get real users — this is a portfolio project for a CS senior targeting ML/AI and full-stack roles, so technical depth matters. Every architectural choice should be defensible in an interview.
 
 ---
 
-## Validated Design Decisions (Updated 2026-04-03)
+## Validated Design Decisions (Updated 2026-04-09)
 
 These decisions were made during brainstorming and override any conflicting guidance below:
 
 | Decision | Choice | Rationale |
 |---|---|---|
 | **Target scope** | Phases 1–3 only | Web dashboard (Phase 4–5) is a stretch goal |
-| **Primary data source** | pokemontcg.io API | API returns TCGPlayer prices directly — no scraping risk |
+| **Primary data source** | PokeWallet API | pokemontcg.io moved to paid; PokeWallet free tier provides TCGPlayer + CardMarket prices |
 | **Secondary source** | eBay (optional, Phase 1+) | Adds real transaction prices for better ML signal |
 | **Build order** | Data Pipeline First | Phase 1 must be complete before Phase 2 begins |
 | **Launch commands** | /price, /track, /trending | These three must be polished before bot goes live |
 | **Post-launch commands** | /portfolio, /forecast | Implement after launch commands are stable |
 
-### scrapers/pokemon_tcg.py is the PRIMARY price source
+### scrapers/pokewallet.py is the PRIMARY price source
 
-The pokemontcg.io API response includes `tcgplayer.prices` for each card. This means
-`pokemon_tcg.py` is NOT just a card metadata client — it IS the price scraper.
+pokemontcg.io moved to a paid subscription model. `scrapers/pokewallet.py` replaces it.
+PokeWallet free tier: 100 req/hr, 1,000 req/day. Returns TCGPlayer (USD) + CardMarket (EUR)
+prices in each card response. Rate limit forces a priority-queue design: the top 100 cards
+(by pokewallet_id presence) are refreshed every 3 hours rather than naive full-catalog polling.
+
+`scrapers/pokemon_tcg.py` is kept in place but is no longer called by any job.
 TCGPlayer scraping is NOT used (ToS risk, parser fragility).
+
+### PokeWallet rate limit math
+    Free tier: 1,000 req/day
+    Scrape interval: every 3h (8 windows/day)
+    Cards per window: 100 (config.price_scrape_card_limit)
+    Daily total: 800 req/day — safely under cap with 200 req headroom for catalog syncs.
 
 ---
 
@@ -54,7 +64,7 @@ TCGPlayer scraping is NOT used (ToS risk, parser fragility).
 ## Project Structure
 
 ```
-pokepulse/
+clemont/
 ├── CLAUDE.md                    # This file
 ├── README.md                    # Project documentation with screenshots
 ├── .env.example                 # Template for environment variables
@@ -84,10 +94,8 @@ pokepulse/
 │   │   ├── scrapers/            # Data ingestion
 │   │   │   ├── __init__.py
 │   │   │   ├── base.py          # Abstract BaseScraper with retry/rate-limit logic
-│   │   │   ├── tcgplayer.py     # TCGPlayer price scraper
-│   │   │   ├── pricecharting.py # PriceCharting scraper
-│   │   │   ├── ebay.py          # eBay sold listings scraper
-│   │   │   └── pokemon_tcg.py   # Pokemon TCG API client (card metadata)
+│   │   │   ├── pokewallet.py    # PRIMARY: PokeWallet API (TCGPlayer + CardMarket prices)
+│   │   │   └── pokemon_tcg.py   # ARCHIVED: pokemontcg.io client — kept but not called
 │   │   │
 │   │   ├── services/            # Business logic
 │   │   │   ├── __init__.py
@@ -125,7 +133,7 @@ pokepulse/
 │   │   └── jobs/                # Scheduled tasks
 │   │       ├── __init__.py
 │   │       ├── scheduler.py     # APScheduler setup
-│   │       ├── scrape_prices.py # Runs every 15-30 min
+│   │       ├── scrape_prices.py # Runs every 3 hours (PokeWallet rate limit)
 │   │       ├── sync_cards.py    # Runs daily (new set releases)
 │   │       ├── run_forecasts.py # Runs every 6 hours
 │   │       └── evaluate_alerts.py # Runs after each price scrape
@@ -199,7 +207,8 @@ cards
   hp              INTEGER
   image_url       TEXT
   tcgplayer_id    VARCHAR(100) UNIQUE            -- For API cross-referencing
-  pokemon_tcg_id  VARCHAR(100) UNIQUE            -- From pokemontcg.io
+  pokemon_tcg_id  VARCHAR(100) UNIQUE            -- From pokemontcg.io (legacy, kept for reference)
+  pokewallet_id   VARCHAR(100) UNIQUE            -- From PokeWallet API — used by price scrape job
   created_at      TIMESTAMPTZ DEFAULT NOW()
   updated_at      TIMESTAMPTZ DEFAULT NOW()
 
@@ -299,7 +308,7 @@ portfolio_entries
 
 Start here. Do not skip ahead. Each phase should be fully working and tested before moving on.
 
-### 1A: Project scaffolding
+### 1A: Project scaffolding — COMPLETE
 - Initialize the project structure shown above.
 - Set up `pyproject.toml` with all backend dependencies.
 - Set up the Next.js frontend with TypeScript and Tailwind.
@@ -314,33 +323,28 @@ Start here. Do not skip ahead. Each phase should be fully working and tested bef
 - Set up Alembic for migrations with async support.
 - Create a `Makefile` with common commands: `make dev`, `make test`, `make lint`, `make migrate`, `make seed`.
 
-### 1B: Card catalog sync
-- Implement the Pokemon TCG API client (`scrapers/pokemon_tcg.py`).
-  - Use the free API at `https://api.pokemontcg.io/v2/cards` — no API key required.
-  - Paginate through all cards, extracting: name, set, number, rarity, type, HP, images, tcgplayer URL.
-  - Handle rate limiting (1000 requests/day on free tier — implement backoff).
-- Implement `scripts/seed_cards.py` that does a full initial sync.
-- This should populate the `cards` and `card_sets` tables.
-- Log progress: "Synced 14,000 / 18,000 cards..."
+### 1B: Card catalog sync — COMPLETE
+- `scrapers/pokewallet.py` — PokeWallet API client (replaces pokemontcg.io).
+  - `fetch_all_sets()` → populates `card_sets` table.
+  - `fetch_set_cards(set_code)` → populates `cards` table with `pokewallet_id`.
+  - `scrape_card(pokewallet_id)` → fetches TCGPlayer + CardMarket prices for one card.
+- `scripts/seed_cards.py` — run `make seed` to sync the 20 most recent sets (~80 API requests).
+  - Pass `--full` flag to sync all sets (spread across multiple days on free tier).
+- `jobs/sync_cards.py` — daily job, calls `PokeWalletScraper` to upsert sets and cards.
 
-### 1C: Price scrapers
-- Implement `scrapers/base.py`:
-  - Abstract `BaseScraper` class with: async HTTP client, configurable rate limiting (requests per second), automatic retry with exponential backoff, structured logging, and a `scrape(card_id) -> list[PriceSnapshot]` interface.
-- Implement `scrapers/tcgplayer.py`:
-  - Scrape TCGPlayer product pages for market price, low price, and recent sales.
-  - Handle their anti-bot measures respectfully — use reasonable delays (2-5 seconds between requests), rotate User-Agent strings, and respect robots.txt.
-  - Parse the price data from the page HTML using BeautifulSoup.
-- Implement `scrapers/pokemon_tcg.py` price extension:
-  - The Pokemon TCG API also returns TCGPlayer prices in its response — use this as a secondary/validation source. It's rate-limited but free.
-- Write the daily aggregation job that rolls up `price_snapshots` into `price_daily`.
-- **Important**: Start scraping a small subset first (top 100 most valuable cards) to conserve rate limits and iterate quickly.
+### 1C: Price scrapers — COMPLETE
+- `scrapers/base.py` — `BaseScraper` with async HTTP, rate limiting, exponential backoff.
+- `scrapers/pokewallet.py` — primary price source (see 1B). Returns TCGPlayer (USD) + CardMarket (EUR).
+- `jobs/scrape_prices.py` — runs every 3 hours. Fetches top 100 cards by `pokewallet_id`, one request per card.
+- Rate limit: 100 cards × 8 windows/day = 800 req/day (under PokeWallet's 1,000/day free cap).
+- Daily aggregation job rolls up `price_snapshots` into `price_daily`.
 
-### 1D: Scheduler
-- Implement `jobs/scheduler.py` using APScheduler:
-  - Price scraping: every 30 minutes for top cards, every 6 hours for the full catalog.
+### 1D: Scheduler — COMPLETE
+- `jobs/scheduler.py` using APScheduler.
+  - Price scraping: every 3 hours (PokeWallet rate limit — 8 windows/day × 100 cards).
   - Card sync: daily at 3 AM UTC.
   - Price aggregation: daily at midnight UTC.
-- The scheduler should run in the same process as the Discord bot (not a separate service — keeps infra free).
+- Runs in the same process as the Discord bot via `asyncio.gather()`.
 
 ---
 
