@@ -12,7 +12,7 @@ from src.services.portfolio_service import add_to_portfolio, get_portfolio, remo
 from src.services.search_service import CardNotFoundError, search_cards
 
 if TYPE_CHECKING:
-    from src.bot.main import PokePulseBot
+    from src.bot.main import ClemontBot
 
 
 def _format_gain_loss(gain_loss: Decimal | None, pct: float | None) -> str:
@@ -28,7 +28,7 @@ def _format_gain_loss(gain_loss: Decimal | None, pct: float | None) -> str:
 class PortfolioCog(commands.Cog):
     """Cog providing /portfolio add/view/remove commands."""
 
-    def __init__(self, bot: PokePulseBot) -> None:
+    def __init__(self, bot: ClemontBot) -> None:
         self.bot = bot
 
     portfolio_group = app_commands.Group(
@@ -229,6 +229,6 @@ class PortfolioCog(commands.Cog):
             return []
 
 
-async def setup(bot: PokePulseBot) -> None:
+async def setup(bot: ClemontBot) -> None:
     """Called by bot.load_extension() to register this cog."""
     await bot.add_cog(PortfolioCog(bot))

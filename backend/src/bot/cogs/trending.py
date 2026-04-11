@@ -12,13 +12,13 @@ from src.models.card import Card
 from src.services.price_service import get_trending_cards
 
 if TYPE_CHECKING:
-    from src.bot.main import PokePulseBot
+    from src.bot.main import ClemontBot
 
 
 class TrendingCog(commands.Cog):
     """Cog providing the /trending command."""
 
-    def __init__(self, bot: PokePulseBot) -> None:
+    def __init__(self, bot: ClemontBot) -> None:
         self.bot = bot
 
     @app_commands.command(
@@ -65,6 +65,6 @@ class TrendingCog(commands.Cog):
         await interaction.followup.send(embed=embed)
 
 
-async def setup(bot: PokePulseBot) -> None:
+async def setup(bot: ClemontBot) -> None:
     """Called by bot.load_extension() to register this cog."""
     await bot.add_cog(TrendingCog(bot))

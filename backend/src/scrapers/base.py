@@ -62,8 +62,8 @@ class BaseScraper(ABC):
             timeout=self._settings.request_timeout_seconds,
             headers={
                 "User-Agent": (
-                    "PokePulse/0.1 (Pokemon TCG price tracker; "
-                    "contact: github.com/pokepulse)"
+                    "Clemont/0.1 (Pokemon TCG price tracker; "
+                    "contact: github.com/clemont)"
                 )
             },
             follow_redirects=True,

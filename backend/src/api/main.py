@@ -27,7 +27,7 @@ def create_app() -> FastAPI:
     Docs available at /docs (Swagger UI) and /redoc.
     """
     app = FastAPI(
-        title="PokePulse API",
+        title="Clemont API",
         description=(
             "Pokemon TCG market intelligence API. "
             "Tracks card prices from TCGPlayer, powers the Discord bot, "

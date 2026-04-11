@@ -24,7 +24,7 @@ from src.services.alert_service import (
 from src.services.search_service import CardNotFoundError, search_cards
 
 if TYPE_CHECKING:
-    from src.bot.main import PokePulseBot
+    from src.bot.main import ClemontBot
 
 
 class UntrackSelectView(discord.ui.View):
@@ -77,7 +77,7 @@ class UntrackSelectView(discord.ui.View):
 class TrackCog(commands.Cog):
     """Cog providing /track and /untrack commands."""
 
-    def __init__(self, bot: PokePulseBot) -> None:
+    def __init__(self, bot: ClemontBot) -> None:
         self.bot = bot
 
     @app_commands.command(name="track", description="Get alerted when a card's price changes.")
@@ -203,6 +203,6 @@ class TrackCog(commands.Cog):
             return []
 
 
-async def setup(bot: PokePulseBot) -> None:
+async def setup(bot: ClemontBot) -> None:
     """Called by bot.load_extension() to register this cog."""
     await bot.add_cog(TrackCog(bot))

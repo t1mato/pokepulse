@@ -10,13 +10,13 @@ from src.database import get_db
 from src.services.search_service import CardNotFoundError, search_cards
 
 if TYPE_CHECKING:
-    from src.bot.main import PokePulseBot
+    from src.bot.main import ClemontBot
 
 
 class ForecastCog(commands.Cog):
     """Cog providing the /forecast command."""
 
-    def __init__(self, bot: PokePulseBot) -> None:
+    def __init__(self, bot: ClemontBot) -> None:
         self.bot = bot
 
     @app_commands.command(
@@ -158,6 +158,6 @@ class ForecastCog(commands.Cog):
             return []
 
 
-async def setup(bot: PokePulseBot) -> None:
+async def setup(bot: ClemontBot) -> None:
     """Called by bot.load_extension() to register this cog."""
     await bot.add_cog(ForecastCog(bot))

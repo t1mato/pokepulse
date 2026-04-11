@@ -12,7 +12,7 @@ from src.services.price_service import get_7day_range, get_latest_price
 from src.services.search_service import CardNotFoundError, autocomplete_cards, search_cards
 
 if TYPE_CHECKING:
-    from src.bot.main import PokePulseBot
+    from src.bot.main import ClemontBot
 
 # Cooldown: 5 seconds per user per command to prevent spam
 COOLDOWN_RATE = 1
@@ -127,7 +127,7 @@ class CardSelectView(discord.ui.View):
 class PriceCog(commands.Cog):
     """Cog providing the /price command."""
 
-    def __init__(self, bot: PokePulseBot) -> None:
+    def __init__(self, bot: ClemontBot) -> None:
         self.bot = bot
 
     @app_commands.command(name="price", description="Look up the current price of a Pokemon card.")
@@ -257,6 +257,6 @@ class PriceCog(commands.Cog):
             )
 
 
-async def setup(bot: PokePulseBot) -> None:
+async def setup(bot: ClemontBot) -> None:
     """Called by bot.load_extension() to register this cog."""
     await bot.add_cog(PriceCog(bot))

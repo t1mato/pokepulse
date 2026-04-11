@@ -11,7 +11,7 @@ dev:
 docker-up:
 	docker-compose up -d
 
-# Stop local PostgreSQL.
+# Stop local PostgreSQL. 
 docker-down:
 	docker-compose down
 

@@ -1,5 +1,5 @@
 [project]
-name = "pokepulse"
+name = "clemont"
 version = "0.1.0"
 description = "Pokemon TCG market intelligence bot"
 requires-python = ">=3.11"

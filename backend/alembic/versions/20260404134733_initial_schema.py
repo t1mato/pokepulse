@@ -4,7 +4,7 @@ Revision ID: 20260404134733
 Revises:
 Create Date: 2026-04-04 13:47:33.000000
 
-Creates all core tables for PokePulse:
+Creates all core tables for Clemont:
   - card_sets, cards         — card catalog (synced from pokemontcg.io)
   - price_snapshots          — raw per-scrape price data
   - price_daily              — daily OHLCV aggregates for charting
